@@ -6,7 +6,8 @@ A deep-learning project to recognise handwritten Devanagari text, with a particu
 
 ## Demo Preview
 
-![Illustrative Devanagari OCR demo interface](assets/demo.png)
+<img width="1672" height="941" alt="Devanagari OCR Studio Dashboard" src="https://github.com/user-attachments/assets/8e6be721-481d-49e6-8449-7a453f9c1a9e" />
+
 
 *Illustrative concept showing the intended workflow: handwritten image input, recognition preview, model comparison, and text output. The example transcription and interface are not evidence of actual model performance.*
 
