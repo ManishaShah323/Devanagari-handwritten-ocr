@@ -17,3 +17,12 @@ Tuned preprocessing: --thr 0.25 --thick 0 --pad=-1 (no auto-crop).
 
 Caveats: preprocessing was tuned on these same 35 images (optimistic);
 single writer; small sample; 2 duplicate words (prashna, shikshak).
+
+## Tesseract comparison (own handwriting, 35 word images, psm 8, lang nep)
+
+| Input | CER | Exact |
+|---|---|---|
+| Raw grayscale | 1.067 | 0/35 |
+| Cleaned (red channel, stretch, thr 0.25) | 0.713 | 1/35 |
+
+Caveats: cleaning threshold was chosen on the same 35 images; many Tesseract outputs have a trailing "." or "।" that counts as an error; single writer, small sample.
