@@ -1,6 +1,7 @@
 import argparse, os, unicodedata
 import numpy as np
 import torch, torch.nn as nn
+from PIL import Image
 from datasets import load_dataset
 
 
@@ -8,23 +9,51 @@ def norm(t):
     return unicodedata.normalize("NFC", t)
 
 
+def to_tensor(img, H=64, max_w=384):
+    img = img.convert("L")
+    w, h = img.size
+    nw = min(max_w, max(16, round(w * H / h)))
+    img = img.resize((nw, H))
+    x = torch.from_numpy(np.array(img)).float().unsqueeze(0) / 255
+    return (x - 0.5) / 0.5
+
+
 class WordData(torch.utils.data.Dataset):
-    def __init__(self, hf, idx, c2i, H=64, max_w=384):
-        self.hf, self.idx, self.c2i, self.H, self.max_w = hf, idx, c2i, H, max_w
+    def __init__(self, hf, idx, c2i):
+        self.hf, self.idx, self.c2i = hf, idx, c2i
 
     def __len__(self):
         return len(self.idx)
 
     def __getitem__(self, i):
         item = self.hf[self.idx[i]]
-        img = item["image"].convert("L")
-        w, h = img.size
-        nw = min(self.max_w, max(16, round(w * self.H / h)))
-        img = img.resize((nw, self.H))
-        x = torch.from_numpy(np.array(img)).float().unsqueeze(0) / 255
-        x = (x - 0.5) / 0.5
+        x = to_tensor(item["image"])
         text = norm(item["text"])
         y = [self.c2i[c] for c in text if c in self.c2i]
+        return x, torch.tensor(y, dtype=torch.long), text
+
+
+class SynthData(torch.utils.data.Dataset):
+    """Synthetic images made by make_synth.py (folder with images/ and labels.tsv)."""
+
+    def __init__(self, root, c2i):
+        self.root, self.c2i, self.items = root, c2i, []
+        with open(os.path.join(root, "labels.tsv"), encoding="utf-8") as f:
+            for line in f:
+                parts = line.rstrip("\n").split("\t")
+                if len(parts) != 2:
+                    continue
+                name, text = parts[0], norm(parts[1])
+                if text and all(c in c2i for c in text):
+                    self.items.append((name, text))
+
+    def __len__(self):
+        return len(self.items)
+
+    def __getitem__(self, i):
+        name, text = self.items[i]
+        x = to_tensor(Image.open(os.path.join(self.root, "images", name)))
+        y = [self.c2i[c] for c in text]
         return x, torch.tensor(y, dtype=torch.long), text
 
 
@@ -102,6 +131,22 @@ def evaluate(model, loader, i2c, dev):
     return errs / chars, wrong / n, shown
 
 
+def train_epoch(model, loader, opt, ctc, dev):
+    model.train()
+    total = 0
+    for x, y, ylen, _ in loader:
+        out = model(x.to(dev))
+        lp = out.log_softmax(2).permute(1, 0, 2).cpu()
+        ilen = torch.full((x.size(0),), lp.size(0), dtype=torch.long)
+        loss = ctc(lp, y, ilen, ylen)
+        opt.zero_grad()
+        loss.backward()
+        nn.utils.clip_grad_norm_(model.parameters(), 5)
+        opt.step()
+        total += loss.item()
+    return total / len(loader)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--subset", type=int, default=0, help="0 = full data")
@@ -109,6 +154,8 @@ def main():
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--out", default=".", help="folder to save checkpoints")
+    ap.add_argument("--synth_dir", default="", help="folder made by make_synth.py")
+    ap.add_argument("--synth_epochs", type=int, default=0, help="pretraining epochs on synthetic data")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     best_path = os.path.join(args.out, "crnn_best.pt")
@@ -135,34 +182,33 @@ def main():
         tr_idx = list(range(len(ds["train"])))
         ev_hf, ev_idx = ds["validation"], list(range(len(ds["validation"])))
 
-    def loader(hf, idx, shuffle):
+    def loader(dataset, shuffle):
         return torch.utils.data.DataLoader(
-            WordData(hf, idx, c2i), batch_size=args.batch, shuffle=shuffle,
+            dataset, batch_size=args.batch, shuffle=shuffle,
             collate_fn=collate, num_workers=workers)
 
-    tr = loader(ds["train"], tr_idx, True)
-    ev = loader(ev_hf, ev_idx, False)
+    tr = loader(WordData(ds["train"], tr_idx, c2i), True)
+    ev = loader(WordData(ev_hf, ev_idx, c2i), False)
 
     model = CRNN(len(chars) + 1).to(dev)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
-    best = 9.9
 
+    if args.synth_dir and args.synth_epochs > 0:
+        sd = SynthData(args.synth_dir, c2i)
+        print("synthetic samples:", len(sd), flush=True)
+        sl = loader(sd, True)
+        for ep in range(1, args.synth_epochs + 1):
+            loss = train_epoch(model, sl, opt, ctc, dev)
+            print(f"synth epoch {ep}  loss {loss:.3f}", flush=True)
+        torch.save({"model": model.state_dict(), "chars": chars},
+                   os.path.join(args.out, "crnn_synth_pretrained.pt"))
+
+    best = 9.9
     for ep in range(1, args.epochs + 1):
-        model.train()
-        total = 0
-        for x, y, ylen, _ in tr:
-            out = model(x.to(dev))
-            lp = out.log_softmax(2).permute(1, 0, 2).cpu()
-            ilen = torch.full((x.size(0),), lp.size(0), dtype=torch.long)
-            loss = ctc(lp, y, ilen, ylen)
-            opt.zero_grad()
-            loss.backward()
-            nn.utils.clip_grad_norm_(model.parameters(), 5)
-            opt.step()
-            total += loss.item()
+        loss = train_epoch(model, tr, opt, ctc, dev)
         cer, word_err, shown = evaluate(model, ev, i2c, dev)
-        print(f"epoch {ep}  loss {total/len(tr):.3f}  val CER {cer:.4f}  word-error {word_err:.4f}", flush=True)
+        print(f"epoch {ep}  loss {loss:.3f}  val CER {cer:.4f}  word-error {word_err:.4f}", flush=True)
         if ep % 5 == 0:
             for t, p in shown:
                 print("   truth:", t, " | pred:", p)
@@ -173,7 +219,7 @@ def main():
     if not args.subset:
         ck = torch.load(best_path, map_location=dev)
         model.load_state_dict(ck["model"])
-        te = loader(ds["test"], list(range(len(ds["test"]))), False)
+        te = loader(WordData(ds["test"], list(range(len(ds["test"]))), c2i), False)
         cer, word_err, _ = evaluate(model, te, i2c, dev)
         print(f"\nTEST (best val checkpoint): CER {cer:.4f}  WER {word_err:.4f}")
 

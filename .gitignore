@@ -3,3 +3,16 @@ samples/
 *.pt
 __pycache__/
 .DS_Store
+my_words/
+debug/
+test_a/
+test_b/
+sentence/
+words_out/
+fonts/
+synth_data/
+synth_test/
+lines/
+debug_pad/
+sheet.png
+*.zip
