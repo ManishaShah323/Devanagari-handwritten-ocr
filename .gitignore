@@ -16,3 +16,17 @@ lines/
 debug_pad/
 sheet.png
 *.zip
+
+synth_data2/
+synth_test3/
+synth_data2.zip
+
+dev_words/
+sentence/
+result_*.txt
+
+own_train/
+
+own_train_44/
+own_train_22/
+own_train_11/

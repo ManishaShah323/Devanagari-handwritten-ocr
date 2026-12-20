@@ -1,0 +1,29 @@
+seed 0 | fine-tune अघि: dev CER 0.561 exact 0.188 | test CER 0.543 exact 0.057
+  epoch   1 loss 2.809 dev CER 0.474 exact 0.312
+  epoch   5 loss 0.955 dev CER 0.316 exact 0.500
+  epoch  10 loss 0.408 dev CER 0.246 exact 0.562
+  epoch  15 loss 0.242 dev CER 0.228 exact 0.562
+  epoch  20 loss 0.090 dev CER 0.228 exact 0.562
+  epoch  25 loss 0.079 dev CER 0.281 exact 0.562
+  epoch  30 loss 0.052 dev CER 0.281 exact 0.562
+seed 0 | सबैभन्दा राम्रो dev epoch 15: dev CER 0.228 | TEST (35 शब्द) CER 0.250 exact 0.400
+seed 1 | fine-tune अघि: dev CER 0.561 exact 0.188 | test CER 0.543 exact 0.057
+  epoch   1 loss 3.005 dev CER 0.491 exact 0.312
+  epoch   5 loss 1.029 dev CER 0.333 exact 0.438
+  epoch  10 loss 0.476 dev CER 0.298 exact 0.562
+  epoch  15 loss 0.239 dev CER 0.246 exact 0.562
+  epoch  20 loss 0.109 dev CER 0.246 exact 0.562
+  epoch  25 loss 0.070 dev CER 0.263 exact 0.562
+  epoch  30 loss 0.043 dev CER 0.228 exact 0.625
+seed 1 | सबैभन्दा राम्रो dev epoch 29: dev CER 0.211 | TEST (35 शब्द) CER 0.226 exact 0.400
+seed 2 | fine-tune अघि: dev CER 0.561 exact 0.188 | test CER 0.543 exact 0.057
+  epoch   1 loss 3.046 dev CER 0.491 exact 0.250
+  epoch   5 loss 1.021 dev CER 0.281 exact 0.562
+  epoch  10 loss 0.435 dev CER 0.298 exact 0.562
+  epoch  15 loss 0.180 dev CER 0.263 exact 0.562
+  epoch  20 loss 0.098 dev CER 0.281 exact 0.562
+  epoch  25 loss 0.062 dev CER 0.281 exact 0.562
+  epoch  30 loss 0.047 dev CER 0.298 exact 0.562
+seed 2 | सबैभन्दा राम्रो dev epoch 13: dev CER 0.246 | TEST (35 शब्द) CER 0.262 exact 0.400
+
+3 seed: TEST CER 0.246 ± 0.019 | exact 0.400 ± 0.000
