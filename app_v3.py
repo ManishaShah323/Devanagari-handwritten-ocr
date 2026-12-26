@@ -166,7 +166,7 @@ with gr.Blocks(title="Devanagari handwritten word recognition") as demo:
             model_name = gr.Dropdown(list(CKPTS), value=list(CKPTS)[0], label="Model used for the text and the word table")
             thr = gr.Slider(0.05, 0.6, value=0.25, step=0.05, label="Ink threshold (lower = thinner strokes)")
             gap = gr.Slider(0.3, 1.2, value=0.7, step=0.1, label="Word gap, line mode (higher = fewer splits)")
-            conf_thr = gr.Slider(0.0, 1.0, value=0.5, step=0.05, label="Mark a word uncertain below this confidence")
+            conf_thr = gr.Slider(0.0, 1.0, value=0.7, step=0.05, label="Mark a word uncertain below this confidence")
             btn = gr.Button("Recognise", variant="primary")
         with gr.Column():
             clean = gr.Image(label="Cleaned image with detected words (green = confident, red = uncertain)")
