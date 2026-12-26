@@ -1,0 +1,19 @@
+plain greedy CRNN (no language model): dev exact 0.562, test exact 0.486
+
+lambda | dev exact | dev CER | test exact | test CER   (lambda 0 = best beam candidate only)
+  0     |  0.562    | 0.164   |  0.486     | 0.245
+  0.5   |  0.500    | 0.182   |  0.514     | 0.215
+  1     |  0.562    | 0.164   |  0.514     | 0.209
+  2     |  0.562    | 0.164   |  0.543     | 0.209
+  3     |  0.500    | 0.182   |  0.514     | 0.209
+  5     |  0.500    | 0.182   |  0.486     | 0.215
+  8     |  0.500    | 0.182   |  0.486     | 0.215
+  12    |  0.438    | 0.200   |  0.514     | 0.209
+
+lambda chosen on DEV only: 0
+test with that lambda: exact 0.486, CER 0.245
+(for comparison, lambda 0 on test: exact 0.486, CER 0.245)
+
+words on test that the language model changed (truth | before -> after):
+  other  विद्यार्थी | विधार्ोी -> विधार्ी
+  other  सरकार | गरकार -> गरकार्

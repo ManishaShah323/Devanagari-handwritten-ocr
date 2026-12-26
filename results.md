@@ -91,3 +91,13 @@ A 2-layer character LSTM (hidden 256) was trained on 1,195 Nepali words (words_n
 | 0.5 | 0.562 | 0.164 | 0.543 | 0.196 |
 | 1.0 | 0.500 | 0.182 | 0.543 | 0.196 |
 Dev chose lambda = 0, so by the pre-set rule the language model is not adopted. Test shows 2 more words correct (17 to 19 of 35) at lambda >= 0.1, but dev shows no gain, and both differences are 1 to 2 words, within noise. Conclusion: no reliable gain from this language model. Likely reason: the training text is very small (about 1,200 words). Future work: train the language model on a large Nepali text corpus.
+
+### F2. Length-normalised language-model score (26 Dec 2026)
+The first re-ranking summed LM log-probabilities over the letters, which favours shorter candidates (e.g. "तकारी" over the correct "तरकारी"). A second variant divides the LM log-probability by word length + 1. Lambda was again chosen on dev only.
+| lambda | dev exact | test exact | test CER |
+|---|---|---|---|
+| 0 (no LM) | 0.562 | 0.486 | 0.245 |
+| 1 | 0.562 | 0.514 | 0.209 |
+| 2 | 0.562 | 0.543 | 0.209 |
+| 5 | 0.500 | 0.486 | 0.215 |
+Dev chose lambda = 0 again (no LM). On test the small weights gain 1 to 2 words of 35, large weights gain nothing. Conclusion: with a language model trained on about 1,200 words, re-ranking the CRNN top-3 gives no reliable improvement under either scoring. In the app the switch is off by default and labelled experimental. Worked example in the app: the word "तरकारी" is read as "तकारी" (confidence 0.73) with the switch off and on, at weights 0.5, 1.0 and 1.5. The correct word was the second candidate (0.14), and the language model did not promote it.
