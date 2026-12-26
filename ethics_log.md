@@ -25,3 +25,6 @@
 
 ## 26 Dec 2026: dev label corrections
 While checking the dev images, two file names (labels) were found to be wrong: मोटो was actually माटो, and बत्ती was actually बती. They were renamed and the dev evaluation rerun. The test labels were not changed. The 0.7 confidence threshold was chosen on the dev set before these corrections, so it should be checked again on the corrected dev set.
+
+## 26 Dec 2026: test label corrections
+Two test labels were corrected after looking at the images: बुबा was actually written बुवा, and "हो।" was relabelled to "हो" because the model has no danda output, so the punctuation mark cannot be scored. The correction was made after seeing the model outputs, so it is disclosed here. Earlier result tables (Hindi test excluded) used the original labels and differ by at most two words out of 35.
