@@ -1,0 +1,34 @@
+Fine-tuned on own words: 16 words in dev_words
+overall: exact 0.500, CER 0.211
+
+threshold | words answered | accuracy on answered | CER on answered
+  0.0     |  16 of 16 (100%) | 50.0% | 0.211
+  0.1     |  16 of 16 (100%) | 50.0% | 0.211
+  0.2     |  16 of 16 (100%) | 50.0% | 0.211
+  0.3     |  14 of 16 ( 88%) | 50.0% | 0.216
+  0.4     |  13 of 16 ( 81%) | 53.8% | 0.213
+  0.5     |  12 of 16 ( 75%) | 50.0% | 0.227
+  0.6     |  10 of 16 ( 62%) | 60.0% | 0.171
+  0.7     |   9 of 16 ( 56%) | 66.7% | 0.156
+  0.8     |   9 of 16 ( 56%) | 66.7% | 0.156
+  0.9     |   8 of 16 ( 50%) | 62.5% | 0.179
+
+AUROC (correct vs wrong by confidence): 0.72  (0.5 = no better than chance)
+
+word by word (truth | prediction | confidence):
+  OK  म | म | 1.00
+  OK  आज | आज | 0.99
+  OK  भात | भात | 0.99
+  OK  नाम | नाम | 0.99
+  ERR मोटो | मारो | 0.96
+  OK  खान्छु | खान्छु | 0.95
+  ERR बत्ती | बती | 0.95
+  ERR कालो | छालो | 0.90
+  OK  सेतो | सेतो | 0.86
+  ERR कलम | कुलम | 0.61
+  ERR मनिषा | मनिष | 0.59
+  ERR मेरो | मैस | 0.53
+  OK  छैन | छैन | 0.48
+  ERR सादा | साठा | 0.40
+  ERR हो | हा | 0.26
+  OK  कागज | कागज | 0.25

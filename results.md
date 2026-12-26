@@ -58,3 +58,27 @@ Wilson 95% interval: 14/35 = 26-56%; 2/35 = 2-19%.
 - 4 of 16 dev words appear in the Wikipedia word list used for synthetic data.
 - ViT 11/22/44-word subsets were drawn in Colab file order, so they may differ from the CRNN subsets drawn on the Mac.
 - Only one pretrained run per architecture; the +- covers fine-tuning seeds only.
+
+## Update 26 Dec 2026: confidence as prediction control, and app v3
+
+### D. Confidence of the fine-tuned CRNN (one model, seed 0, greedy text, confidence = probability of the best beam)
+Rule: answer only when confidence >= threshold. The threshold (0.7) was chosen on the 16 dev words, then reported on the 35 test words.
+| Threshold | Test: answered | Test: accuracy on answered | Test: CER on answered | Dev: answered | Dev: accuracy on answered |
+|---|---|---|---|---|---|
+| 0.0 (answer all) | 35 of 35 | 42.9% | 0.250 | 16 of 16 | 50.0% |
+| 0.5 | 23 of 35 | 56.5% | 0.110 | 12 of 16 | 50.0% |
+| 0.6 | 19 of 35 | 68.4% | 0.071 | 10 of 16 | 60.0% |
+| 0.7 | 16 of 35 | 75.0% | 0.056 | 9 of 16 | 66.7% |
+| 0.8 | 13 of 35 | 76.9% | 0.057 | 9 of 16 | 66.7% |
+
+AUROC of confidence for correct vs wrong words: 0.83 on test (approximate 95% interval 0.68 to 0.98), 0.72 on dev.
+Reading: low-confidence rejection raises accuracy on the answered words, at the cost of skipping about half of them. Confidence is informative but not reliable: three wrong test words had confidence above 0.9 (बुबा->बुवा 0.99, दाल->छाल 0.96, पैसा->पैमा 0.92).
+
+Caveats:
+- 35 test words and 16 dev words, one writer; the table describes behaviour and does not give precise gains.
+- Label issues to settle before final numbers: "हो।" carries a danda that the model may not output; बुबा/बुवा are both accepted spellings; the dev labels मोटो and बत्ती were not confirmed against the images.
+- Confidence is not calibrated.
+
+### E. App v3
+Added: line mode that splits a line into words at white gaps (segment.py), per-word confidence with uncertain words marked [word?], editable text output, comparison of all models and Tesseract on the same image. Uploaded images are not stored.
+Word splitting test: on 5 handwritten sentence images the splitting gave 4, 3, 3, 3 and 3 words, which is correct for each, at gap setting 0.7. In 104 single-word images, 86 were left whole at 0.7 (so single-word mode should be used for single words). One photo in the live app needed gap 1.0, so the gap depends on photo scale.
