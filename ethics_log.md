@@ -22,3 +22,6 @@
 - Synthetic data: Nepali word list from Wikipedia (CC BY-SA, cite it); font licences (Kalam, Yatra One and macOS fonts) to be checked before publishing the synthetic dataset.
 - Google Vision benchmark: not decided. It needs an API key and billing, and images would be sent to an external service; only synthetic or own images could be sent.
 - Demo app must not store uploaded images.
+
+## 26 Dec 2026: dev label corrections
+While checking the dev images, two file names (labels) were found to be wrong: मोटो was actually माटो, and बत्ती was actually बती. They were renamed and the dev evaluation rerun. The test labels were not changed. The 0.7 confidence threshold was chosen on the dev set before these corrections, so it should be checked again on the corrected dev set.
