@@ -82,3 +82,12 @@ Caveats:
 ### E. App v3
 Added: line mode that splits a line into words at white gaps (segment.py), per-word confidence with uncertain words marked [word?], editable text output, comparison of all models and Tesseract on the same image. Uploaded images are not stored.
 Word splitting test: on 5 handwritten sentence images the splitting gave 4, 3, 3, 3 and 3 words, which is correct for each, at gap setting 0.7. In 104 single-word images, 86 were left whole at 0.7 (so single-word mode should be used for single words). One photo in the live app needed gap 1.0, so the gap depends on photo scale.
+
+### F. LSTM language-model re-ranking (26 Dec 2026)
+A 2-layer character LSTM (hidden 256) was trained on 1,195 Nepali words (words_ne.txt; all my_words and dev_words words excluded; 10% held out for validation, best validation perplexity about 13.3 per character). It re-ranks the CRNN's top-3 beam candidates: score = log(CRNN probability) + lambda x LM log-probability. Lambda was chosen on the 16 dev words, then shown on the 35 test words.
+| lambda | dev exact | dev CER | test exact | test CER |
+|---|---|---|---|---|
+| 0 (no LM) | 0.562 | 0.164 | 0.486 | 0.245 |
+| 0.5 | 0.562 | 0.164 | 0.543 | 0.196 |
+| 1.0 | 0.500 | 0.182 | 0.543 | 0.196 |
+Dev chose lambda = 0, so by the pre-set rule the language model is not adopted. Test shows 2 more words correct (17 to 19 of 35) at lambda >= 0.1, but dev shows no gain, and both differences are 1 to 2 words, within noise. Conclusion: no reliable gain from this language model. Likely reason: the training text is very small (about 1,200 words). Future work: train the language model on a large Nepali text corpus.
