@@ -101,3 +101,29 @@ The first re-ranking summed LM log-probabilities over the letters, which favours
 | 2 | 0.562 | 0.543 | 0.209 |
 | 5 | 0.500 | 0.486 | 0.215 |
 Dev chose lambda = 0 again (no LM). On test the small weights gain 1 to 2 words of 35, large weights gain nothing. Conclusion: with a language model trained on about 1,200 words, re-ranking the CRNN top-3 gives no reliable improvement under either scoring. In the app the switch is off by default and labelled experimental. Worked example in the app: the word "तरकारी" is read as "तकारी" (confidence 0.73) with the switch off and on, at weights 0.5, 1.0 and 1.5. The correct word was the second candidate (0.14), and the language model did not promote it.
+
+## G. Conjunct-word test (27 Dec)
+
+Model: fine-tuned CRNN (app default, crnn_ft_synth2.pt). Words: 100 conjunct words (words_conjunct.txt), split into 41 "seen" (also in the training word lists) and 59 "unseen", plus 40 control words with no conjunct (unseen). Images were rendered with 3 fonts that were NOT used in training (Mukta, Laila, Amita; Google Fonts, OFL) using make_conj_test.py and make_ctrl_test.py (Raqm shaping).
+
+| Font | Control, no conjunct (40) | Conjunct, unseen (59) | Conjunct, seen (41) |
+|---|---|---|---|
+| Mukta | 77.5%, CER 0.071 | 64.4%, CER 0.074 | 61.0%, CER 0.089 |
+| Laila | 42.5%, CER 0.207 | 35.6%, CER 0.178 | 39.0%, CER 0.177 |
+| Amita | 47.5%, CER 0.286 | 6.8%, CER 0.432 | 4.9%, CER 0.409 |
+
+Wilson 95% intervals for Mukta: control 31/40 = 62.5-87.7%, conjunct unseen 38/59 = 51.7-75.4% (overlap).
+Findings: (1) seen and unseen words score about the same, so the model is not memorising words. (2) With the two plain fonts, conjunct words are not clearly harder than control words (CER about equal; exact match lower but within noise). (3) Font style matters far more than conjuncts (Mukta 77% vs Laila 42% on the same control words). (4) Only the decorative font Amita, which draws half-forms in an unusual shape, fails badly on conjuncts. Limitation: synthetic fonts only; the conjunct test on real handwriting is still to do.
+
+## H. Nepali-only version (Version A, 27 Dec)
+
+Synthetic Nepali only (synth_data2, 30,000 images, 15 epochs, final loss 0.008, no Hindi data), then finetune_own.py with its defaults (88 own words, 30 epochs, repeat 5, lr 1e-4), corrected test/dev labels.
+
+| | Test CER | Test exact (35 words) |
+|---|---|---|
+| A before fine-tuning | 0.718 | 0.0% |
+| A after fine-tuning, seed 0 | 0.540 | 2.9% (1/35) |
+| A after fine-tuning, seed 1 | 0.534 | 5.7% (2/35) |
+| B (Hindi, then synthetic, then own), seed 0, corrected labels | 0.239 | 48.6% |
+
+Seed 2 was lost when the Colab runtime reset, so A has 2 seeds. In both seeds the dev CER stopped improving at epoch 4 (0.509, 0.545) while the training loss kept falling, a sign of over-fitting to the 88 words. Conclusion: typeset Nepali text alone does not teach the model to read handwriting; the public Hindi handwriting data is needed. B stays the main model; A is not a useful fallback. Note: the 3-seed table in section 6.3 uses the original labels, so compare only with the corrected-label B row.
